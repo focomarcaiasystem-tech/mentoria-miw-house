@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0f1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Miw House Lab" />
+  <title>DJ Miw House • Painel de Mentoria & Portfólio</title>
+  <!-- Fontes e Ícones -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#0a0f1d',
+              card: '#131c31',
+              cardHover: '#19243e',
+              border: '#1e293b',
+              cyan: '#38bdf8',
+              violet: '#a78bfa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0f1d;
+      color: #f8fafc;
+    }
+    .neon-glow-cyan {
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.12);
+    }
+    .neon-glow-violet {
+      box-shadow: 0 0 24px rgba(167, 139, 250, 0.12);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0f1d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-slate-950">
+
+  <!-- BARRA SUPERIOR (CABEÇALHO DE ESTÚDIO) -->
+  <header class="sticky top-0 z-30 bg-[#0a0f1d]/95 backdrop-blur-md border-b border-studio-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Identidade do Projeto -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-studio-cyan to-studio-violet flex items-center justify-center text-slate-950 font-bold shadow-lg">
+          <i class="fa-solid fa-headphones-simple text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-lg sm:text-xl font-bold tracking-tight text-white">DJ Miw House</h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-studio-cyan/15 text-studio-cyan border border-studio-cyan/30">
+              Style Mix Lab
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Mentoria Modular • Do Zero ao Primeiro Drop (144 BPM)</p>
+        </div>
+      </div>
+
+      <!-- Controles de Visão (Mentor / Aluno), Alunos e Backup -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Alternador Visão Mentor / Aluno -->
+        <div class="bg-studio-card p-1 rounded-xl border border-studio-border flex items-center text-xs font-semibold">
+          <button id="btn-role-mentor" onclick="setRole('mentor')" class="px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Mentor</span>
+          </button>
+          <button id="btn-role-student" onclick="setRole('student')" class="px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <span>Aluna</span>
+          </button>
+        </div>
+
+        <!-- Seletor de Aluno -->
+        <div class="flex items-center gap-1.5">
+          <select id="student-selector" onchange="selectStudent(this.value)" aria-label="Selecionar aluno" class="bg-studio-card border border-studio-border text-xs sm:text-sm text-white rounded-xl px-3 py-2 focus:outline-none focus:border-studio-cyan">
+          </select>
+          <button onclick="openAddStudentModal()" title="Adicionar novo aluno" class="bg-studio-card hover:bg-studio-cardHover border border-studio-border text-studio-cyan rounded-xl px-3 py-2 text-xs sm:text-sm transition-colors">
+            <i class="fa-solid fa-user-plus"></i>
+          </button>
+        </div>
+
+        <!-- Exportar / Importar Backup -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-install-pwa" onclick="triggerPwaInstall()" title="Instalar como aplicativo no dispositivo" class="bg-studio-card hover:bg-studio-cardHover border border-studio-cyan/40 text-studio-cyan rounded-xl px-3 py-2 text-xs transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span class="hidden md:inline">Instalar App</span>
+          </button>
+          <button onclick="exportBackup()" title="Salvar arquivo de backup (.json)" class="bg-studio-card hover:bg-studio-cardHover border border-studio-border text-slate-300 hover:text-white rounded-xl px-3 py-2 text-xs transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-download text-studio-cyan"></i>
+            <span class="hidden md:inline">Backup</span>
+          </button>
+          <label title="Restaurar arquivo de backup (.json)" class="cursor-pointer bg-studio-card hover:bg-studio-cardHover border border-studio-border text-slate-300 hover:text-white rounded-xl px-3 py-2 text-xs transition-colors flex items-center gap-1.5">
+            <i class="fa-solid fa-upload text-studio-violet"></i>
+            <span class="hidden md:inline">Restaurar</span>
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- CARTÃO DE RESUMO DO ALUNO ATIVO, SETUP & PROGRESSO -->
+    <section class="bg-studio-card border border-studio-border rounded-2xl p-5 sm:p-6 neon-glow-cyan">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <!-- Info do Aluno e Setup -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="student-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-studio-violet/20 text-studio-violet border border-studio-violet/30">
+              Aluna Piloto
+            </span>
+            <span class="text-xs text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-keyboard text-studio-cyan"></i>
+              <span id="student-gear-label">M-VAVE SMK-25 (Branco)</span>
+            </span>
+          </div>
+          <h2 id="student-name-heading" class="font-display text-2xl sm:text-3xl font-bold text-white">Rejane Santos</h2>
+          <p id="role-helper-text" class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+            Visão do Mentor: registre datas, marque etapas concluídas, anote orientações e acompanhe a evolução em áudio e teclado.
+          </p>
+        </div>
+
+        <!-- Seletor de DAW (PC vs Mobile) + Barra de Progresso -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-4 min-w-[270px]">
+          <div class="flex items-center gap-2 bg-studio-bg p-1.5 rounded-xl border border-studio-border">
+            <span class="text-[11px] font-semibold text-slate-400 px-2">DAW:</span>
+            <button id="btn-daw-pc" onclick="setStudentDaw('pc')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-laptop"></i>
+              <span>FL Studio 2026</span>
+            </button>
+            <button id="btn-daw-mobile" onclick="setStudentDaw('mobile')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+              <span>FL Mobile</span>
+            </button>
+          </div>
+
+          <div class="w-full space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 font-medium">Progresso Geral</span>
+              <span id="progress-stats-text" class="font-display font-bold text-studio-cyan">0% (0/7 módulos)</span>
+            </div>
+            <div class="w-full h-2.5 bg-studio-bg rounded-full overflow-hidden border border-studio-border">
+              <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-studio-cyan to-studio-violet transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVEGAÇÃO ENTRE ABAS PRINCIPAIS + BOTÃO COLA TÉCNICA -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-studio-border pb-3">
+      <div class="flex flex-wrap gap-2">
+        <button id="tab-studio" onclick="switchTab('studio')" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <i class="fa-solid fa-keyboard"></i>
+          <span>Estúdio & Teclado (Dó Maior)</span>
+        </button>
+        <button id="tab-lessons" onclick="switchTab('lessons')" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Cronograma Modular (Aulas)</span>
+        </button>
+        <button id="tab-portfolio" onclick="switchTab('portfolio')" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <i class="fa-solid fa-compact-disc"></i>
+          <span>Portfólio & Evolução em Áudio</span>
+          <span id="portfolio-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-studio-violet/20 text-studio-violet">0</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openReportModal()" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-studio-cyan/20 to-studio-violet/20 hover:from-studio-cyan/30 hover:to-studio-violet/30 border border-studio-cyan/40 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <i class="fa-solid fa-share-nodes text-studio-cyan"></i>
+          <span>Gerar Cartão de Portfólio</span>
+        </button>
+        <button onclick="toggleRecipeDrawer()" class="px-3.5 py-2.5 rounded-xl bg-studio-card hover:bg-studio-cardHover border border-studio-border text-studio-cyan text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Receita 144 BPM</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ÁREA DE CONTEÚDO: ABA 1 - ESTÚDIO INTERATIVO, TECLADO & LANÇAMENTO DE AULAS -->
+    <section id="view-studio" class="space-y-6">
+      
+      <!-- Painel Superior: Metrônomo Interativo 60 BPM + Guia Sequência 123, 323, 321 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Metrônomo 4/4 Web Audio -->
+        <div class="lg:col-span-5 bg-studio-card border border-studio-border rounded-2xl p-5 neon-glow-cyan flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-studio-cyan">Treino Rítmico • Compasso 4/4</span>
+              <h3 class="font-display text-lg font-bold text-white">Metrônomo Interativo</h3>
+            </div>
+            <div class="flex items-center gap-2 bg-studio-bg border border-studio-border rounded-xl px-3 py-1.5">
+              <button onclick="changeMetroBpm(-5)" class="text-slate-400 hover:text-white px-1"><i class="fa-solid fa-minus text-xs"></i></button>
+              <span id="metro-bpm-display" class="font-display font-bold text-studio-cyan text-base w-16 text-center">60 BPM</span>
+              <button onclick="changeMetroBpm(5)" class="text-slate-400 hover:text-white px-1"><i class="fa-solid fa-plus text-xs"></i></button>
+            </div>
+          </div>
+
+          <!-- Indicadores Visuais dos 4 Tempos -->
+          <div class="grid grid-cols-4 gap-3 py-2">
+            <div id="beat-box-1" class="h-14 rounded-xl bg-studio-bg border border-studio-border flex flex-col items-center justify-center transition-all">
+              <span class="font-display font-bold text-lg text-slate-400">1</span>
+              <span class="text-[10px] uppercase text-slate-500">Forte</span>
+            </div>
+            <div id="beat-box-2" class="h-14 rounded-xl bg-studio-bg border border-studio-border flex flex-col items-center justify-center transition-all">
+              <span class="font-display font-bold text-lg text-slate-400">2</span>
+              <span class="text-[10px] uppercase text-slate-500">Tempo</span>
+            </div>
+            <div id="beat-box-3" class="h-14 rounded-xl bg-studio-bg border border-studio-border flex flex-col items-center justify-center transition-all">
+              <span class="font-display font-bold text-lg text-slate-400">3</span>
+              <span class="text-[10px] uppercase text-slate-500">Tempo</span>
+            </div>
+            <div id="beat-box-4" class="h-14 rounded-xl bg-studio-bg border border-studio-border flex flex-col items-center justify-center transition-all">
+              <span class="font-display font-bold text-lg text-slate-400">4</span>
+              <span class="text-[10px] uppercase text-slate-500">Tempo</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button id="btn-metro-toggle" onclick="toggleMetronome()" class="flex-1 py-2.5 px-4 rounded-xl bg-studio-cyan text-studio-bg font-bold text-sm hover:opacity-95 transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i>
+              <span>Iniciar Metrônomo (60 BPM)</span>
+            </button>
+            <button onclick="setMetroBpm(60)" class="px-3 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-300 hover:text-white">60</button>
+            <button onclick="setMetroBpm(144)" class="px-3 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-xs text-slate-300 hover:text-white">144</button>
+          </div>
+        </div>
+
+        <!-- Exercício do Dia: Sequência 123, 323, 321 & Links de Apoio -->
+        <div class="lg:col-span-7 bg-studio-card border border-studio-border rounded-2xl p-5 neon-glow-violet flex flex-col justify-between space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-studio-violet">Exercício Preparatório • DJ Miw House</span>
+              <h3 class="font-display text-lg font-bold text-white">Sequência 123, 323, 321 & Progressão C - Dm - Am</h3>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 self-start">
+              <i class="fa-solid fa-check-circle mr-1"></i>Vídeo C - Dm - Am Validado!
+            </span>
+          </div>
+
+          <!-- Explicação clara sobre C - Dm - Am vs. Base C | Em | Am | G -->
+          <div class="bg-studio-bg/90 border border-studio-border rounded-xl p-3 text-xs text-slate-300 leading-relaxed">
+            <strong class="text-studio-cyan">Por que C - Dm - Am e o vídeo (C | Em | Am | G) combinam?</strong>
+            Ambos pertencem ao mesmo <strong>Campo Harmônico de Dó Maior</strong>! O professor pediu <strong>3 acordes (C - Dm - Am)</strong> para focar na mecânica dos dedos (1-3-5) e na transição limpa entre maior, menor e relativo menor, enquanto a base do vídeo (<strong>C | Em | Am | G</strong>) serve como pista de treino para sentir o pulso Dance/Eletrônico e experimentar solos ou improvisos em Dó Maior / Lá Menor.
+          </div>
+
+          <!-- Blocos Sincronizados da Sequência 123, 323, 321 -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div id="seq-step-0" class="bg-studio-bg border border-studio-border rounded-xl p-3 text-center transition-all">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Bloco 1 (4 tempos)</div>
+              <div class="font-display text-xl font-bold text-studio-cyan mt-0.5">1 — 2 — 3</div>
+              <div class="text-xs text-slate-300 mt-1">C → Dm → Em</div>
+            </div>
+            <div id="seq-step-1" class="bg-studio-bg border border-studio-border rounded-xl p-3 text-center transition-all">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Bloco 2 (4 tempos)</div>
+              <div class="font-display text-xl font-bold text-studio-violet mt-0.5">3 — 2 — 3</div>
+              <div class="text-xs text-slate-300 mt-1">Em → Dm → Em</div>
+            </div>
+            <div id="seq-step-2" class="bg-studio-bg border border-studio-border rounded-xl p-3 text-center transition-all">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Bloco 3 (4 tempos)</div>
+              <div class="font-display text-xl font-bold text-studio-cyan mt-0.5">3 — 2 — 1</div>
+              <div class="text-xs text-slate-300 mt-1">Em → Dm → C</div>
+            </div>
+          </div>
+
+          <!-- Links dos Vídeos Enviados pelo Mentor -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a href="https://youtu.be/jEnMFL4ZPCY" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[210px] bg-studio-bg hover:bg-studio-cardHover border border-studio-border rounded-xl px-3.5 py-2.5 text-xs text-slate-200 flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2"><i class="fa-brands fa-youtube text-red-500 text-base"></i><span>Metrônomo 60 BPM (4/4)</span></span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-slate-500"></i>
+            </a>
+            <a href="https://youtu.be/nemwI498qhE" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[210px] bg-studio-bg hover:bg-studio-cardHover border border-studio-border rounded-xl px-3.5 py-2.5 text-xs text-slate-200 flex items-center justify-between transition-colors">
+              <span class="flex items-center gap-2"><i class="fa-brands fa-youtube text-red-500 text-base"></i><span>Base Dance/Trance em Dó Maior</span></span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-slate-500"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campo Harmônico de Dó Maior & Teclado Virtual Interativo (2 Oitavas) -->
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-studio-cyan">Guia Visual • Teclas Brancas (Dedos 1 - 3 - 5)</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white">Campo Harmônico de Dó Maior — Clique no Acorde para Ouvir e Ver no Teclado</h3>
+          </div>
+          <div class="text-xs bg-studio-bg border border-studio-border rounded-xl px-3 py-2 text-amber-300">
+            <i class="fa-solid fa-lightbulb mr-1.5"></i><strong>Dica de Ouro:</strong> Pule 1 tecla branca entre cada dedo (1 polegar, 3 médio, 5 mínimo).
+          </div>
+        </div>
+
+        <!-- Botões dos 7 Acordes do Campo Harmônico -->
+        <div id="chords-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+        </div>
+
+        <!-- Teclado Virtual 2 Oitavas (C3 a B4) -->
+        <div class="bg-studio-bg border border-studio-border rounded-2xl p-4 overflow-x-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="active-chord-banner" class="text-xs sm:text-sm font-semibold text-studio-cyan">
+              Acorde ativo: I - C (Dó Maior) • Teclas: Dó - Mi - Sol
+            </span>
+            <button onclick="replayActiveChord()" class="text-xs px-3 py-1.5 rounded-lg bg-studio-card border border-studio-border text-slate-200 hover:border-studio-cyan transition-colors">
+              <i class="fa-solid fa-volume-high mr-1 text-studio-cyan"></i>Tocar Acorde Novamente
+            </button>
+          </div>
+          <div id="virtual-piano-container" class="relative h-40 min-w-[680px] select-none mx-auto">
+          </div>
+        </div>
+      </div>
+
+      <!-- Lançamento de Novas Aulas / Exercícios Personalizados -->
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-studio-violet">Diário de Evolução</span>
+          <h3 class="font-display text-lg font-bold text-white">Lançar Nova Aula ou Exercício Extra</h3>
+          <p class="text-xs text-slate-400">Adicione novas lições passadas pelo mentor com acordes, BPM, links do YouTube e checklist personalizado.</p>
+        </div>
+
+        <form onsubmit="addCustomLesson(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+          <div class="md:col-span-4">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Título da Aula / Exercício *</label>
+            <input type="text" id="new-lesson-title" required placeholder="Ex: Aula Extra — Transição C - Dm - Am" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-studio-cyan" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Acordes / Escala / BPM</label>
+            <input type="text" id="new-lesson-sub" placeholder="Ex: C - Dm - Am • 60 BPM (4/4)" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-studio-cyan" />
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Link de Apoio (YouTube / Áudio / Vídeo)</label>
+            <input type="url" id="new-lesson-link" placeholder="https://youtu.be/..." class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-studio-cyan" />
+          </div>
+          <div class="md:col-span-10">
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tarefas / Passos do Exercício (separe por ponto e vírgula ;)</label>
+            <input type="text" id="new-lesson-tasks" placeholder="Ex: Treinar tríades em 60 BPM; Tocar sequência 123, 323, 321; Gravar vídeo de validação" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-studio-cyan" />
+          </div>
+          <div class="md:col-span-2 flex items-end">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-studio-cyan to-studio-violet text-studio-bg font-bold text-sm hover:opacity-95 transition-opacity">
+              <i class="fa-solid fa-plus mr-1"></i>Lançar Aula
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ÁREA DE CONTEÚDO: ABA 2 - CRONOGRAMA MODULAR -->
+    <section id="view-lessons" class="hidden space-y-4">
+      <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      </div>
+    </section>
+
+    <!-- ÁREA DE CONTEÚDO: ABA 3 - PORTFÓLIO & EVOLUÇÃO EM ÁUDIO ("ANTES E DEPOIS") -->
+    <section id="view-portfolio" class="hidden space-y-6">
+      <div class="bg-studio-card border border-studio-border rounded-2xl p-5 sm:p-6 neon-glow-violet">
+        <div class="mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-studio-violet">Vitrine de Resultados</span>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white">Registrar Evolução em Áudio / Vídeo ("Antes e Depois")</h3>
+          <p class="text-xs sm:text-sm text-slate-400">Anexe um arquivo de áudio (.mp3 / .wav) ou cole o link de um vídeo/gravação para documentar cada etapa.</p>
+        </div>
+
+        <form onsubmit="addPortfolioMilestone(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-5">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Título do Marco / Gravação *</label>
+            <input type="text" id="pf-title" required placeholder="Ex: Sequência 123, 323, 321 em 60 BPM" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-studio-cyan" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Etapa / Aula Vinculada</label>
+            <select id="pf-lesson" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-studio-cyan">
+              <option value="Aula 00 • Campo Harmônico de Dó Maior">Aula 00 • Campo Harmônico de Dó Maior</option>
+              <option value="Aula 01 • Ritmo & Pulso (144 BPM)">Aula 01 • Ritmo & Pulso (144 BPM)</option>
+              <option value="Aula 02 • O Peso do Grave (Square Bass)">Aula 02 • O Peso do Grave (Square Bass)</option>
+              <option value="Aula 03 • Melodia & Hook (Super Saw)">Aula 03 • Melodia & Hook (Super Saw)</option>
+              <option value="Aula 04 • Kick Roll & Drop">Aula 04 • Kick Roll & Drop</option>
+              <option value="Aula 05 • Variação & Build-up Final">Aula 05 • Variação & Build-up Final</option>
+              <option value="Aula 06 • Demo Final Exportada">Aula 06 • Demo Final Exportada</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Arquivo de Áudio (Opcional)</label>
+            <input type="file" id="pf-audio-file" accept="audio/*" class="w-full text-xs text-slate-400 file:mr-2.5 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-studio-cyan/15 file:text-studio-cyan hover:file:bg-studio-cyan/25 cursor-pointer" />
+          </div>
+
+          <div class="md:col-span-7">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">O que foi conquistado nesta versão?</label>
+            <input type="text" id="pf-notes" placeholder="Ex: Dedos 1-3-5 encaixados nas tríades sem olhar para o teclado..." class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-studio-cyan" />
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Link Externo (Drive/YouTube)</label>
+            <input type="url" id="pf-link" placeholder="https://..." class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-studio-cyan" />
+          </div>
+
+          <div class="md:col-span-2 flex items-end">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-studio-cyan to-studio-violet text-studio-bg font-bold text-sm hover:opacity-95 transition-opacity">
+              <i class="fa-solid fa-plus mr-1"></i>Salvar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de Registros do Portfólio -->
+      <div id="portfolio-list" class="space-y-4">
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GAVETA LATERAL: COLA TÉCNICA "RECEITA 144 BPM" -->
+  <div id="recipe-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleRecipeDrawer()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-studio-card border-l border-studio-border p-6 overflow-y-auto shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-studio-border pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-studio-cyan">Cola Rápida de Estúdio</span>
+          <h3 class="font-display text-xl font-bold text-white">Receita Miw House (144 BPM)</h3>
+        </div>
+        <button onclick="toggleRecipeDrawer()" class="w-9 h-9 rounded-xl bg-studio-bg text-slate-400 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div class="bg-studio-bg p-3.5 rounded-xl border border-studio-border">
+          <div class="font-bold text-studio-cyan mb-1">1. Andamento & Compasso</div>
+          <p class="text-slate-300"><strong>144 BPM</strong> • Compasso <strong>4/4</strong> (1 — 2 — 3 — 4).</p>
+        </div>
+
+        <div class="bg-studio-bg p-3.5 rounded-xl border border-studio-border">
+          <div class="font-bold text-studio-cyan mb-1">2. Bateria Progressiva (Patterns)</div>
+          <ul class="text-slate-300 space-y-1 list-disc pl-4">
+            <li><strong>Pattern 1:</strong> Kick nos 4 tempos (BUM — BUM — BUM — BUM).</li>
+            <li><strong>Pattern 2:</strong> Kick + Clap (tempos 2 e 4).</li>
+            <li><strong>Pattern 3:</strong> Kick + Clap + Hi-Hat (contratempo).</li>
+          </ul>
+        </div>
+
+        <div class="bg-studio-bg p-3.5 rounded-xl border border-studio-border">
+          <div class="font-bold text-studio-cyan mb-1">3. Baixo & Campo Harmônico (Dó Maior)</div>
+          <p class="text-slate-300 mb-1">Timbre: <strong>Square Bass</strong> em colcheias (2 notas/tempo).</p>
+          <p class="font-mono text-xs text-studio-violet bg-studio-card p-2 rounded-lg">C — C — G — G — F — F — A — A</p>
+          <p class="text-slate-400 text-xs mt-1.5">Acordes: Dó maior (C), Sol maior (G), Fá maior (F) e Lá menor (Am).</p>
+        </div>
+
+        <div class="bg-studio-bg p-3.5 rounded-xl border border-studio-border">
+          <div class="font-bold text-studio-cyan mb-1">4. Melodia & Hook (Lá Menor)</div>
+          <p class="text-slate-300 mb-1">Pentatônica de Lá menor: <strong>Lá — Dó — Ré — Mi — Sol</strong> (A, C, D, E, G).</p>
+          <p class="text-slate-300">Timbre: <strong>Rich Unison Super Saw Lead</strong> + Arpejos de contraponto.</p>
+        </div>
+
+        <div class="bg-studio-bg p-3.5 rounded-xl border border-studio-border">
+          <div class="font-bold text-studio-violet mb-1">5. Virada Kick Roll & Drop</div>
+          <p class="text-slate-300">Kick 4/4 → Colcheias → Semicolcheias → Aceleração final → Drop com Tag: <em>"DJ Miw House — Miw House Style Mix"</em>.</p>
+        </div>
+
+        <div class="bg-studio-bg p-3.5 rounded-xl border border-studio-border">
+          <div class="font-bold text-studio-violet mb-1">6. Encerramento & Assinatura</div>
+          <p class="text-slate-300 mb-1">Build-up por redução (Hi-Hat discreto, groove leve, voz sussurrada) + <strong>Reverse Sweep, Riser, Reverse Reverb e Whistle FX</strong>.</p>
+          <p class="text-slate-200 italic">"Essa é a pegada que só o Miw House tem!" + Explosão.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL: ADICIONAR NOVO ALUNO -->
+  <div id="add-student-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeAddStudentModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md bg-studio-card border border-studio-border rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-white">Cadastrar Novo Aluno</h3>
+        <button onclick="closeAddStudentModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="addStudent(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Aluno(a) *</label>
+          <input type="text" id="new-student-name" required placeholder="Ex: Lucas Oliveira" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-studio-cyan" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Etiqueta / Turma</label>
+          <input type="text" id="new-student-tag" placeholder="Ex: Turma 01 • Iniciante" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-studio-cyan" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Equipamento / Controlador</label>
+          <input type="text" id="new-student-gear" placeholder="Ex: M-VAVE SMK-25 ou Teclado do PC" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-studio-cyan" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">DAW Principal</label>
+          <select id="new-student-daw" class="w-full bg-studio-bg border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-studio-cyan">
+            <option value="pc">FL Studio 2026 (Notebook / PC)</option>
+            <option value="mobile">FL Studio Mobile (Celular / Tablet)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2 rounded-xl bg-studio-bg text-slate-300 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-studio-cyan text-studio-bg text-xs font-bold">Criar Ficha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CARTÃO DE PORTFÓLIO & COMPARTILHAMENTO -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeReportModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-lg bg-studio-card border border-studio-border rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-studio-cyan">Divulgação & Acompanhamento</span>
+          <h3 class="font-display text-lg font-bold text-white">Cartão de Evolução do Aluno</h3>
+        </div>
+        <button onclick="closeReportModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="report-preview-box" class="bg-studio-bg border border-studio-border rounded-xl p-4 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap font-mono leading-relaxed max-h-80 overflow-y-auto">
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <p class="text-[11px] text-slate-400">Copie o resumo formatado para enviar no WhatsApp ou postar nos Stories.</p>
+        <button onclick="copyReportText()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-studio-cyan to-studio-violet text-studio-bg font-bold text-xs sm:text-sm flex items-center gap-2">
+          <i class="fa-regular fa-copy"></i>
+          <span>Copiar Resumo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT COMPLETO DA APLICAÇÃO -->
+  <script>
+    // =========================================================================
+    // 1. DADOS BASE DAS AULAS (PREPARAÇÃO DÓ MAIOR + 6 MÓDULOS 144 BPM)
+    // =========================================================================
+    const BASE_LESSONS = [
+      {
+        id: 0,
+        number: 'AULA 00 • BASE',
+        title: 'Campo Harmônico de Dó Maior & Tríades',
+        subtitle: '7 Acordes nas Teclas Brancas • Progressão C - Dm - Am & Sequência 123, 323, 321',
+        defaultVersion: 'Treino_DoMaior_60BPM',
+        pcHint: 'Dedos 1-3-5 (pular 1 tecla branca) • Treinar em 60 BPM (4/4) antes de subir para 144 BPM.',
+        mobileHint: 'Teclado Studio Grand / FL Mobile • Oitava C3–C4 • Metrônomo 60 BPM (4/4).',
+        links: [
+          { label: 'Metrônomo 60 BPM (4/4)', url: 'https://youtu.be/jEnMFL4ZPCY' },
+          { label: 'Backing Track Dance/Trance (C)', url: 'https://youtu.be/nemwI498qhE' }
+        ],
+        checklist: [
+          'Identificar os 7 acordes de Dó Maior: I-C, ii-Dm, iii-Em, IV-F, V-G, vi-Am, vii°-Bdim',
+          'Aplicar a Dica de Ouro: dedos 1 (polegar), 3 (médio) e 5 (mínimo) pulando 1 tecla branca',
+          'Tocar e gravar a progressão C - Dm - Am em 60 BPM (4 tempos por acorde) — Concluído!',
+          'Treinar o padrão rítmico/melódico 123, 323, 321 em 60 BPM (4/4)'
+        ]
+      },
+      {
+        id: 1,
+        number: 'AULA 01',
+        title: 'Ritmo & Pulso (144 BPM / 4/4)',
+        subtitle: 'Setup M-VAVE SMK-25 e Bateria Progressiva',
+        defaultVersion: 'Projeto_v1',
+        pcHint: 'Channel Rack (F6) • Options > MIDI Settings (Enable SMK-25) • FL Studio ASIO.',
+        mobileHint: 'Drum Sequencer • Ícone FL > Settings > MIDI Device • Sound Mode: Fast.',
+        checklist: [
+          'Conectar M-VAVE SMK-25 branco e habilitar entrada MIDI',
+          'Configurar andamento em 144 BPM e compasso 4/4 (1-2-3-4)',
+          'Montar Pattern 1 (Kick nos 4 tempos) e Pattern 2 (Kick + Clap)',
+          'Montar Pattern 3 (+ Hi-Hat no contratempo) e testar nos 8 pads'
+        ]
+      },
+      {
+        id: 2,
+        number: 'AULA 02',
+        title: 'O Peso do Grave',
+        subtitle: 'Square Bass em Colcheias & Campo Harmônico de Dó Maior',
+        defaultVersion: 'Projeto_v2',
+        pcHint: 'Sytrus / 3x Osc (Square) • Piano Roll (F7) > View > Scale Highlighting > C Major.',
+        mobileHint: 'DirectWave / SuperSaw (Square Bass) • Teclado > Key/Scale > C Major.',
+        checklist: [
+          'Carregar timbre Square Bass encorpado e limpo',
+          'Gravar linha de baixo em colcheias: C - C - G - G - F - F - A - A',
+          'Ativar guia visual do Campo Harmônico de Dó Maior (C, D, E, F, G, A, B)',
+          'Diferenciar nota fundamental no baixo vs. acordes C - G - F - Am'
+        ]
+      },
+      {
+        id: 3,
+        number: 'AULA 03',
+        title: 'Melodia & Hook Principal',
+        subtitle: 'Pentatônica de Lá Menor, Super Saw Lead & Arpejos',
+        defaultVersion: 'Projeto_v3',
+        pcHint: 'FLEX / Sytrus (Rich Unison Super Saw Lead) • Scale Highlighting > A Minor Pentatonic.',
+        mobileHint: 'Módulo SuperSaw nativo • Key/Scale > A Minor Pentatonic • Botão ARP do SMK-25.',
+        checklist: [
+          'Destacar notas da Pentatônica de Lá Menor (Lá, Dó, Ré, Mi, Sol)',
+          'Criar Hook principal com preset Rich Unison Super Saw Lead',
+          'Ajustar oitavas com botões OCT- / OCT+ do M-VAVE SMK-25',
+          'Adicionar arpejos de contraponto preenchendo os espaços'
+        ]
+      },
+      {
+        id: 4,
+        number: 'AULA 04',
+        title: 'Tensão & Entrada do Drop',
+        subtitle: 'Kick Roll Acelerado & Tag de Identidade do Produtor',
+        defaultVersion: 'Projeto_v4',
+        pcHint: 'Playlist (F5) • Piano Roll Snap 1/16 e 1/32 • Mixer (F9) com Fruity Reverb 2 + Delay 3.',
+        mobileHint: 'Timeline Snap 1/16 e 1/32 • Audio Clip para Tag • Rack FX com Reverb + Tape Delay.',
+        checklist: [
+          'Construir Kick Roll: 4/4 → Colcheias → Semicolcheias → Aceleração final',
+          'Alinhar impacto do Drop com Kick forte, Square Bass e Super Saw',
+          'Inserir Tag vocal: "DJ Miw House — Miw House Style Mix"',
+          'Aplicar Reverb e Delay na Tag para encaixar na explosão do Drop'
+        ]
+      },
+      {
+        id: 5,
+        number: 'AULA 05',
+        title: 'Dinâmica & Clima Final',
+        subtitle: 'Variação na 3ª Frase do Hook & Build-up por Redução',
+        defaultVersion: 'Projeto_v5',
+        pcHint: 'Playlist > Make unique na 3ª repetição • Botão direito no Cutoff > Link to controller (Knob).',
+        mobileHint: 'Clone no 3º bloco do Hook • Módulo Filter > CTRL > Link to MIDI CC no knob do SMK-25.',
+        checklist: [
+          'Repetir Hook 2x iguais e criar variação criativa na 3ª repetição',
+          'Construir Build-up final removendo Kick pesado e grave',
+          'Manter apenas Hi-Hat discreto, groove leve e atmosfera suave',
+          'Gravar voz sussurrada e automatizar filtro Cutoff nos knobs'
+        ]
+      },
+      {
+        id: 6,
+        number: 'AULA 06',
+        title: 'Efeitos Reversos & Assinatura',
+        subtitle: 'Reverse Sweep, Whistle FX, Frase Final & Exportação',
+        defaultVersion: 'Projeto_v6_Demo',
+        pcHint: 'Sampler > Reverse • Consolidar (Ctrl+Alt+C) • File > Export > WAV/MP3 (Ctrl+R).',
+        mobileHint: 'Clip Menu > Reverse • Renderizar Reverb • Ícone FL > Save > WAV / MP3.',
+        checklist: [
+          'Inserir Reverse Sweep, Riser e Reverse Reverb na transição final',
+          'Equilibrar Whistle FX em conjunto com o Sweep sem embolar',
+          'Sincronizar assinatura: "Essa é a pegada que só o Miw House tem!" + Explosão',
+          'Equilibrar volumes e exportar primeira demo completa em WAV/MP3'
+        ]
+      }
+    ];
+
+    // Os 7 Acordes do Campo Harmônico de Dó Maior
+    const C_MAJOR_CHORDS = [
+      { degree: 'I', symbol: 'C', name: 'Dó Maior', type: 'MAIOR', notesLabel: 'Dó - Mi - Sol', keys: ['C3', 'E3', 'G3'] },
+      { degree: 'ii', symbol: 'Dm', name: 'Ré Menor', type: 'MENOR', notesLabel: 'Ré - Fá - Lá', keys: ['D3', 'F3', 'A3'] },
+      { degree: 'iii', symbol: 'Em', name: 'Mi Menor', type: 'MENOR', notesLabel: 'Mi - Sol - Si', keys: ['E3', 'G3', 'B3'] },
+      { degree: 'IV', symbol: 'F', name: 'Fá Maior', type: 'MAIOR', notesLabel: 'Fá - Lá - Dó', keys: ['F3', 'A3', 'C4'] },
+      { degree: 'V', symbol: 'G', name: 'Sol Maior', type: 'MAIOR', notesLabel: 'Sol - Si - Ré', keys: ['G3', 'B3', 'D4'] },
+      { degree: 'vi', symbol: 'Am', name: 'Lá Menor', type: 'MENOR', notesLabel: 'Lá - Dó - Mi', keys: ['A3', 'C4', 'E4'] },
+      { degree: 'vii°', symbol: 'Bdim', name: 'Si Diminuto', type: 'DIMINUÍDO', notesLabel: 'Si - Ré - Fá', keys: ['B3', 'D4', 'F4'] }
+    ];
+
+    const STORAGE_KEY = 'miw_house_mentoria_v3';
+
+    // =========================================================================
+    // 2. GERENCIAMENTO DE ESTADO & PERSISTÊNCIA LOCALSTORAGE
+    // =========================================================================
+    function createInitialLessonsState(daw = 'pc') {
+      const ext = daw === 'pc' ? '.flp' : '.flm';
+      return BASE_LESSONS.map((l) => ({
+        id: l.id,
+        date: l.id === 0 ? new Date().toISOString().slice(0, 10) : '',
+        status: l.id === 0 ? 'in_progress' : 'pending',
+        checkedItems: l.id === 0 ? [true, true, true, false] : [false, false, false, false],
+        mentorNotes: l.id === 0 ? 'Progresso excelente no vídeo C - Dm - Am! Próximo treino: sequência 123, 323, 321 em 60 BPM.' : '',
+        studentNotes: l.id === 0 ? 'Gravei o vídeo de C - Dm - Am em 60 BPM (4/4) e já salvei a cola dos 7 acordes!' : '',
+        projectVersion: l.id === 0 ? 'Treino_DoMaior_60BPM' : (l.id === 6 ? 'Projeto_v6_Demo.wav' : `${l.defaultVersion}${ext}`),
+        customMeta: null
+      }));
+    }
+
+    function getDefaultState() {
+      return {
+        role: 'mentor',
+        activeTab: 'studio',
+        activeStudentId: 'rejane-piloto',
+        students: [
+          {
+            id: 'rejane-piloto',
+            name: 'Rejane Santos',
+            tag: 'Aluna Piloto',
+            gear: 'M-VAVE SMK-25 (Branco)',
+            daw: 'pc',
+            lessons: createInitialLessonsState('pc'),
+            portfolio: [
+              {
+                id: 'ms-inicial-1',
+                title: 'Tríades de Dó Maior (C - Dm - Am) em 60 BPM',
+                lesson: 'Aula 00 • Campo Harmônico de Dó Maior',
+                date: new Date().toLocaleDateString('pt-BR'),
+                notes: 'Gravação validada tocando C (Dó-Mi-Sol), Dm (Ré-Fá-Lá) e Am (Lá-Dó-Mi) no pulso 4/4 a 60 BPM.',
+                audioDataUrl: '',
+                audioFileName: '',
+                externalLink: 'https://youtu.be/nemwI498qhE'
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('miw_house_mentoria_v2') || localStorage.getItem('miw_house_mentoria_v1');
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.students || !parsed.students.length) return getDefaultState();
+        parsed.students.forEach(st => {
+          if (!st.lessons.some(l => l.id === 0)) {
+            st.lessons.unshift(createInitialLessonsState(st.daw || 'pc')[0]);
+          }
+        });
+        return parsed;
+      } catch (e) {
+        console.error('Erro ao carregar estado:', e);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erro ao salvar estado:', e);
+      }
+    }
+
+    function getActiveStudent() {
+      return appState.students.find(s => s.id === appState.activeStudentId) || appState.students[0];
+    }
+
+    function computeProgress(student) {
+      let totalItems = 0;
+      let doneItems = 0;
+      let completedLessons = 0;
+
+      student.lessons.forEach(l => {
+        if (l.status === 'completed') completedLessons++;
+        if (Array.isArray(l.checkedItems)) {
+          totalItems += l.checkedItems.length;
+          doneItems += l.checkedItems.filter(Boolean).length;
+        }
+      });
+
+      const percent = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+      return { totalItems, doneItems, completedLessons, percent };
+    }
+
+    function showToast(message, type = 'info') {
+      const existing = document.getElementById('studio-toast');
+      if (existing) existing.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'studio-toast';
+      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl transition-all flex items-center gap-2 ${
+        type === 'success'
+          ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+          : 'bg-slate-900/95 border-sky-500/50 text-sky-200'
+      }`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-sky-400'}"></i><span>${message}</span>`;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 3. CONTROLE DE PERFIL (MENTOR/ALUNO), ALUNOS, DAW E BACKUP
+    // =========================================================================
+    function setRole(role) {
+      appState.role = role;
+      saveState();
+      renderAll();
+      showToast(role === 'mentor' ? 'Modo Mentor ativado.' : 'Modo Aluna ativado.');
+    }
+
+    function selectStudent(studentId) {
+      appState.activeStudentId = studentId;
+      saveState();
+      renderAll();
+    }
+
+    function setStudentDaw(daw) {
+      const student = getActiveStudent();
+      if (!student) return;
+      student.daw = daw;
+      saveState();
+      renderAll();
+      showToast(daw === 'pc' ? 'Trilha ajustada para FL Studio 2026 (Notebook/PC).' : 'Trilha ajustada para FL Studio Mobile.');
+    }
+
+    function openAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAddStudentModal() {
+      const modal = document.getElementById('add-student-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function addStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-student-name').value.trim();
+      const tag = document.getElementById('new-student-tag').value.trim() || 'Aluno(a)';
+      const gear = document.getElementById('new-student-gear').value.trim() || 'M-VAVE SMK-25';
+      const daw = document.getElementById('new-student-daw').value || 'pc';
+
+      if (!name) return;
+
+      const newStudent = {
+        id: 'student-' + Date.now(),
+        name,
+        tag,
+        gear,
+        daw,
+        lessons: createInitialLessonsState(daw),
+        portfolio: []
+      };
+
+      appState.students.push(newStudent);
+      appState.activeStudentId = newStudent.id;
+      saveState();
+      e.target.reset();
+      closeAddStudentModal();
+      renderAll();
+      showToast(`Aluno(a) ${name} adicionado(a)!`, 'success');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_mentoria_miw_house_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Arquivo de backup (.json) baixado!', 'success');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+            appState = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup restaurado com sucesso!', 'success');
+          } else {
+            showToast('Arquivo de backup inválido.');
+          }
+        } catch (err) {
+          showToast('Erro ao ler arquivo de backup.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 4. INTERAÇÕES DAS AULAS MODULARES & LANÇAMENTO DE NOVAS AULAS
+    // =========================================================================
+    function getLessonDefinition(lessonState, idx) {
+      if (lessonState.customMeta) return lessonState.customMeta;
+      return BASE_LESSONS.find(b => b.id === lessonState.id) || BASE_LESSONS[idx] || BASE_LESSONS[0];
+    }
+
+    function toggleChecklistItem(lessonId, itemIdx) {
+      const student = getActiveStudent();
+      const lesson = student.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      lesson.checkedItems[itemIdx] = !lesson.checkedItems[itemIdx];
+
+      const checkedCount = lesson.checkedItems.filter(Boolean).length;
+      if (checkedCount === lesson.checkedItems.length) {
+        lesson.status = 'completed';
+      } else if (checkedCount > 0 && lesson.status === 'pending') {
+        lesson.status = 'in_progress';
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function updateLessonField(lessonId, field, value) {
+      const student = getActiveStudent();
+      const lesson = student.lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      lesson[field] = value;
+      saveState();
+      if (field === 'status') {
+        renderAll();
+      }
+    }
+
+    function addCustomLesson(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-lesson-title').value.trim();
+      const sub = document.getElementById('new-lesson-sub').value.trim();
+      const link = document.getElementById('new-lesson-link').value.trim();
+      const tasksRaw = document.getElementById('new-lesson-tasks').value.trim();
+
+      if (!title) return;
+
+      const checklist = tasksRaw
+        ? tasksRaw.split(';').map(t => t.trim()).filter(Boolean)
+        : ['Assistir referência e praticar no teclado', 'Gravar áudio/vídeo de validação'];
+
+      const student = getActiveStudent();
+      const newId = Date.now();
+      const lessonNum = student.lessons.length;
+
+      student.lessons.push({
+        id: newId,
+        date: new Date().toISOString().slice(0, 10),
+        status: 'in_progress',
+        checkedItems: checklist.map(() => false),
+        mentorNotes: '',
+        studentNotes: '',
+        projectVersion: `Aula_${lessonNum}_Pratica`,
+        customMeta: {
+          id: newId,
+          number: `AULA EXTRA #${lessonNum}`,
+          title,
+          subtitle: sub || 'Exercício Prático Personalizado',
+          defaultVersion: `Aula_${lessonNum}`,
+          pcHint: sub || 'Prática no FL Studio 2026 + M-VAVE SMK-25.',
+          mobileHint: sub || 'Prática no FL Studio Mobile + M-VAVE SMK-25.',
+          links: link ? [{ label: 'Material de Apoio (Vídeo/Áudio)', url: link }] : [],
+          checklist
+        }
+      });
+
+      saveState();
+      e.target.reset();
+      switchTab('lessons');
+      renderAll();
+      showToast('Nova aula lançada no cronograma!', 'success');
+    }
+
+    // =========================================================================
+    // 5. PORTFÓLIO & EVOLUÇÃO EM ÁUDIO ("ANTES E DEPOIS")
+    // =========================================================================
+    function addPortfolioMilestone(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById('pf-title');
+      const lessonEl = document.getElementById('pf-lesson');
+      const notesEl = document.getElementById('pf-notes');
+      const linkEl = document.getElementById('pf-link');
+      const fileEl = document.getElementById('pf-audio-file');
+
+      const title = titleEl ? titleEl.value.trim() : '';
+      if (!title) return;
+
+      const student = getActiveStudent();
+      const saveEntry = (audioDataUrl = '', audioFileName = '') => {
+        student.portfolio.unshift({
+          id: 'pf-' + Date.now(),
+          title,
+          lesson: (lessonEl && lessonEl.value) || 'Prática Geral',
+          date: new Date().toLocaleDateString('pt-BR'),
+          notes: (notesEl && notesEl.value.trim()) || '',
+          audioDataUrl,
+          audioFileName,
+          externalLink: (linkEl && linkEl.value.trim()) || ''
+        });
+
+        saveState();
+        e.target.reset();
+        renderAll();
+        showToast('Marco salvo no portfólio de evolução!', 'success');
+      };
+
+      const file = fileEl && fileEl.files && fileEl.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveEntry(reader.result, file.name);
+        reader.onerror = () => saveEntry('', '');
+        reader.readAsDataURL(file);
+      } else {
+        saveEntry('', '');
+      }
+    }
+
+    function removePortfolioMilestone(id) {
+      const student = getActiveStudent();
+      if (!student) return;
+      student.portfolio = student.portfolio.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      showToast('Registro removido do portfólio.');
+    }
+
+    // =========================================================================
+    // 6. ABAS, COLA TÉCNICA E CARTÃO DE PORTFÓLIO
+    // =========================================================================
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      saveState();
+      renderTabs();
+    }
+
+    function toggleRecipeDrawer() {
+      const drawer = document.getElementById('recipe-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function openReportModal() {
+      const student = getActiveStudent();
+      const modal = document.getElementById('report-modal');
+      const preview = document.getElementById('report-preview-box');
+      if (!modal || !preview || !student) return;
+
+      const completed = student.lessons.filter(l => l.status === 'completed').length;
+      const summaryLines = [
+        `🎧 DJ MIW HOUSE • MENTORIA DE PRODUÇÃO MUSICAL`,
+        `Aluno(a): ${student.name} (${student.tag})`,
+        `Setup: ${student.gear} • DAW: ${student.daw === 'pc' ? 'FL Studio 2026' : 'FL Studio Mobile'}`,
+        `Progresso: ${completed} de ${student.lessons.length} módulos concluídos`,
+        ``,
+        `📌 Etapas trabalhadas:`
+      ];
+
+      student.lessons.forEach((l, idx) => {
+        const def = getLessonDefinition(l, idx);
+        const icon = l.status === 'completed' ? '✅' : (l.status === 'in_progress' ? '🎧' : '⏳');
+        summaryLines.push(`${icon} ${def.number}: ${def.title}`);
+      });
+
+      if (student.portfolio.length) {
+        summaryLines.push(``, `🎵 Registros no Portfólio:`);
+        student.portfolio.forEach(p => {
+          summaryLines.push(`• ${p.title} (${p.lesson})`);
+        });
+      }
+
+      preview.textContent = summaryLines.join('\n');
+      modal.classList.remove('hidden');
+    }
+
+    function closeReportModal() {
+      const modal = document.getElementById('report-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function copyReportText() {
+      const preview = document.getElementById('report-preview-box');
+      if (!preview) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = preview.textContent;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('Resumo copiado para a área de transferência!', 'success');
+    }
+
+    // =========================================================================
+    // 7. RENDERIZAÇÃO DE CABEÇALHO, BANNER, ABAS, AULAS E PORTFÓLIO
+    // =========================================================================
+    function renderHeaderControls() {
+      const isMentor = appState.role === 'mentor';
+      const btnMentor = document.getElementById('btn-role-mentor');
+      const btnStudent = document.getElementById('btn-role-student');
+
+      if (btnMentor && btnStudent) {
+        btnMentor.className = isMentor
+          ? 'px-3 py-1.5 rounded-lg bg-studio-cyan text-studio-bg font-bold transition-all flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+        btnStudent.className = !isMentor
+          ? 'px-3 py-1.5 rounded-lg bg-studio-violet text-studio-bg font-bold transition-all flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+      }
+
+      const selector = document.getElementById('student-selector');
+      if (selector) {
+        selector.innerHTML = appState.students.map(s =>
+          `<option value="${s.id}" ${s.id === appState.activeStudentId ? 'selected' : ''}>${s.name}</option>`
+        ).join('');
+      }
+    }
+
+    function renderStudentBanner() {
+      const student = getActiveStudent();
+      if (!student) return;
+
+      document.getElementById('student-badge').textContent = student.tag;
+      document.getElementById('student-gear-label').textContent = student.gear;
+      document.getElementById('student-name-heading').textContent = student.name;
+
+      const helper = document.getElementById('role-helper-text');
+      helper.textContent = appState.role === 'mentor'
+        ? 'Visão do Mentor: registre datas, marque etapas concluídas, anote orientações e acompanhe a evolução em áudio e teclado.'
+        : 'Visão da Aluna: pratique no metrônomo e teclado interativo, acompanhe suas tarefas da semana e registre suas gravações!';
+
+      const isPc = student.daw === 'pc';
+      const btnPc = document.getElementById('btn-daw-pc');
+      const btnMobile = document.getElementById('btn-daw-mobile');
+
+      btnPc.className = isPc
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-studio-cyan text-studio-bg transition-all flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+      btnMobile.className = !isPc
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-studio-violet text-studio-bg transition-all flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+
+      const prog = computeProgress(student);
+      document.getElementById('progress-stats-text').textContent = `${prog.percent}% (${prog.completedLessons}/${student.lessons.length} módulos)`;
+      document.getElementById('progress-bar-fill').style.width = `${prog.percent}%`;
+
+      const pfBadge = document.getElementById('portfolio-count-badge');
+      if (pfBadge) pfBadge.textContent = student.portfolio.length;
+    }
+
+    function renderTabs() {
+      const tabs = ['studio', 'lessons', 'portfolio'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const view = document.getElementById(`view-${t}`);
+        const isActive = appState.activeTab === t;
+
+        if (btn) {
+          btn.className = isActive
+            ? 'px-4 py-2.5 rounded-xl text-sm font-bold bg-studio-cyan/15 text-studio-cyan border border-studio-cyan/40 transition-all flex items-center gap-2'
+            : 'px-4 py-2.5 rounded-xl text-sm font-semibold bg-studio-card text-slate-400 hover:text-white border border-studio-border transition-all flex items-center gap-2';
+        }
+        if (view) {
+          view.classList.toggle('hidden', !isActive);
+        }
+      });
+    }
+
+    function renderLessons() {
+      const grid = document.getElementById('lessons-grid');
+      if (!grid) return;
+
+      const student = getActiveStudent();
+      const isPc = student.daw === 'pc';
+
+      grid.innerHTML = student.lessons.map((lessonState, idx) => {
+        const def = getLessonDefinition(lessonState, idx);
+        const statusColors = {
+          completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          in_progress: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          pending: 'bg-slate-800 text-slate-400 border-slate-700'
+        };
+
+        const linksHtml = (def.links && def.links.length)
+          ? `<div class="flex flex-wrap gap-2 pt-1">
+              ${def.links.map(lk => `
+                <a href="${lk.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs bg-studio-bg hover:bg-studio-cardHover border border-studio-border rounded-lg px-2.5 py-1.5 text-studio-cyan transition-colors">
+                  <i class="fa-brands fa-youtube text-red-500"></i>
+                  <span>${lk.label}</span>
+                </a>
+              `).join('')}
+            </div>`
+          : '';
+
+        return `
+          <article class="bg-studio-card border border-studio-border rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <!-- Topo do Card: Número, Status e Data -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-studio-cyan">${def.number}</span>
+                <div class="flex items-center gap-2">
+                  <input type="date" value="${lessonState.date || ''}"
+                    onchange="updateLessonField(${lessonState.id}, 'date', this.value)"
+                    aria-label="Data da aula"
+                    class="bg-studio-bg border border-studio-border rounded-lg px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-studio-cyan" />
+                  <select onchange="updateLessonField(${lessonState.id}, 'status', this.value)"
+                    aria-label="Status da aula"
+                    class="border rounded-lg px-2.5 py-1 text-xs font-semibold focus:outline-none ${statusColors[lessonState.status] || statusColors.pending}">
+                    <option value="pending" ${lessonState.status === 'pending' ? 'selected' : ''}>Pendente</option>
+                    <option value="in_progress" ${lessonState.status === 'in_progress' ? 'selected' : ''}>Em Andamento</option>
+                    <option value="completed" ${lessonState.status === 'completed' ? 'selected' : ''}>Concluída</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Título e Subtítulo -->
+              <div>
+                <h3 class="font-display text-lg font-bold text-white">${def.title}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${def.subtitle}</p>
+              </div>
+
+              <!-- Dica Técnica Específica da DAW Selecionada -->
+              <div class="bg-studio-bg/90 border border-studio-border rounded-xl p-3 text-xs text-slate-300 flex items-start gap-2">
+                <i class="fa-solid ${isPc ? 'fa-laptop text-studio-cyan' : 'fa-mobile-screen-button text-studio-violet'} mt-0.5"></i>
+                <span><strong class="text-white">${isPc ? 'FL Studio 2026:' : 'FL Mobile:'}</strong> ${isPc ? def.pcHint : def.mobileHint}</span>
+              </div>
+
+              ${linksHtml}
+
+              <!-- Checklist Prático da Aula -->
+              <div class="space-y-2 pt-1">
+                ${def.checklist.map((item, itemIdx) => {
+                  const isChecked = !!lessonState.checkedItems[itemIdx];
+                  return `
+                    <label class="flex items-start gap-2.5 cursor-pointer group">
+                      <input type="checkbox" ${isChecked ? 'checked' : ''}
+                        onchange="toggleChecklistItem(${lessonState.id}, ${itemIdx})"
+                        class="mt-1 w-4 h-4 rounded border-slate-600 bg-studio-bg text-sky-400 focus:ring-0 cursor-pointer" />
+                      <span class="text-xs sm:text-sm transition-colors ${isChecked ? 'line-through text-slate-500' : 'text-slate-200 group-hover:text-white'}">${item}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Rodapé do Card: Versão do Arquivo & Anotações -->
+            <div class="pt-3 border-t border-studio-border space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-400">Arquivo / Treino:</span>
+                <input type="text" value="${lessonState.projectVersion || ''}"
+                  onchange="updateLessonField(${lessonState.id}, 'projectVersion', this.value)"
+                  class="bg-studio-bg border border-studio-border rounded-lg px-2.5 py-1 text-xs font-mono text-studio-cyan w-48 text-right focus:outline-none focus:border-studio-cyan" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-studio-cyan mb-1">
+                  <i class="fa-solid fa-comment-dots mr-1"></i>Orientações do Mentor (DJ Miw House):
+                </label>
+                <textarea rows="2" placeholder="Anotações da aula e missão para casa..."
+                  onchange="updateLessonField(${lessonState.id}, 'mentorNotes', this.value)"
+                  class="w-full bg-studio-bg border border-studio-border rounded-xl p-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-studio-cyan">${lessonState.mentorNotes || ''}</textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-studio-violet mb-1">
+                  <i class="fa-solid fa-pen-to-square mr-1"></i>Diário da Aluna (Dúvidas & Conquistas):
+                </label>
+                <textarea rows="2" placeholder="Registre aqui o que praticou no M-VAVE SMK-25..."
+                  onchange="updateLessonField(${lessonState.id}, 'studentNotes', this.value)"
+                  class="w-full bg-studio-bg border border-studio-border rounded-xl p-2.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-studio-violet">${lessonState.studentNotes || ''}</textarea>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderPortfolio() {
+      const list = document.getElementById('portfolio-list');
+      if (!list) return;
+
+      const student = getActiveStudent();
+      if (!student || !student.portfolio.length) {
+        list.innerHTML = `
+          <div class="bg-studio-card border border-studio-border rounded-2xl p-8 text-center text-slate-400 text-sm">
+            Nenhum registro de áudio ou vídeo salvo ainda. Adicione sua primeira gravação acima!
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = student.portfolio.map(item => `
+        <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-studio-violet">${item.lesson} • ${item.date}</span>
+              <h4 class="font-display text-base sm:text-lg font-bold text-white mt-0.5">${item.title}</h4>
+            </div>
+            <button onclick="removePortfolioMilestone('${item.id}')" title="Remover registro" class="text-slate-500 hover:text-red-400 p-1.5 transition-colors">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+          ${item.notes ? `<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${item.notes}</p>` : ''}
+          ${item.audioDataUrl ? `
+            <div class="bg-studio-bg border border-studio-border rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 mb-1.5"><i class="fa-solid fa-file-audio text-studio-cyan mr-1"></i>${item.audioFileName || 'Áudio Gravado'}</div>
+              <audio controls src="${item.audioDataUrl}" class="w-full h-9"></audio>
+            </div>
+          ` : ''}
+          ${item.externalLink ? `
+            <div>
+              <a href="${item.externalLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-studio-cyan hover:underline">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Abrir Referência / Vídeo Externo</span>
+              </a>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. WEB AUDIO API: METRÔNOMO 60 BPM & TECLADO VIRTUAL (CAMPO DE DÓ MAIOR)
+    // =========================================================================
+    let audioCtx = null;
+    let metroTimer = null;
+    let metroIsPlaying = false;
+    let metroBpm = 60;
+    let metroBeatCount = 0;
+    let activeChordSymbol = 'C';
+
+    const NOTE_FREQS = {
+      'C3': 130.81, 'C#3': 138.59, 'D3': 146.83, 'D#3': 155.56, 'E3': 164.81,
+      'F3': 174.61, 'F#3': 185.00, 'G3': 196.00, 'G#3': 207.65, 'A3': 220.00,
+      'A#3': 233.08, 'B3': 246.94,
+      'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'D#4': 311.13, 'E4': 329.63,
+      'F4': 349.23, 'F#4': 369.99, 'G4': 392.00, 'G#4': 415.30, 'A4': 440.00,
+      'A#4': 466.16, 'B4': 493.88
+    };
+
+    const WHITE_KEYS = [
+      { note: 'C3', label: 'Dó 3' }, { note: 'D3', label: 'Ré' }, { note: 'E3', label: 'Mi' },
+      { note: 'F3', label: 'Fá' }, { note: 'G3', label: 'Sol' }, { note: 'A3', label: 'Lá' },
+      { note: 'B3', label: 'Si' },
+      { note: 'C4', label: 'Dó 4' }, { note: 'D4', label: 'Ré' }, { note: 'E4', label: 'Mi' },
+      { note: 'F4', label: 'Fá' }, { note: 'G4', label: 'Sol' }, { note: 'A4', label: 'Lá' },
+      { note: 'B4', label: 'Si' }
+    ];
+
+    const BLACK_KEYS = [
+      { note: 'C#3', afterWhiteIndex: 0 }, { note: 'D#3', afterWhiteIndex: 1 },
+      { note: 'F#3', afterWhiteIndex: 3 }, { note: 'G#3', afterWhiteIndex: 4 }, { note: 'A#3', afterWhiteIndex: 5 },
+      { note: 'C#4', afterWhiteIndex: 7 }, { note: 'D#4', afterWhiteIndex: 8 },
+      { note: 'F#4', afterWhiteIndex: 10 }, { note: 'G#4', afterWhiteIndex: 11 }, { note: 'A#4', afterWhiteIndex: 12 }
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playPianoTone(noteName, duration = 0.85) {
+      ensureAudioContext();
+      const freq = NOTE_FREQS[noteName];
+      if (!freq) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const subOsc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      subOsc.type = 'sine';
+      subOsc.frequency.setValueAtTime(freq * 2, now);
+
+      const subGain = audioCtx.createGain();
+      subGain.gain.setValueAtTime(0.08, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      subOsc.connect(subGain);
+      subGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      subOsc.start(now);
+      osc.stop(now + duration);
+      subOsc.stop(now + duration);
+    }
+
+    function playMetronomeClick(isAccent) {
+      ensureAudioContext();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isAccent ? 1050 : 780, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(isAccent ? 0.35 : 0.2, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    }
+
+    function updateMetronomeVisuals(beatInBar, totalBeats) {
+      for (let i = 1; i <= 4; i++) {
+        const box = document.getElementById(`beat-box-${i}`);
+        if (!box) continue;
+        if (i === beatInBar) {
+          box.className = i === 1
+            ? 'h-14 rounded-xl bg-studio-cyan/25 border-2 border-studio-cyan flex flex-col items-center justify-center scale-105 transition-all'
+            : 'h-14 rounded-xl bg-studio-violet/25 border-2 border-studio-violet flex flex-col items-center justify-center scale-105 transition-all';
+          box.querySelector('span').className = 'font-display font-bold text-xl text-white';
+        } else {
+          box.className = 'h-14 rounded-xl bg-studio-bg border border-studio-border flex flex-col items-center justify-center transition-all';
+          box.querySelector('span').className = 'font-display font-bold text-lg text-slate-400';
+        }
+      }
+
+      const seqIndex = Math.floor((totalBeats - 1) / 4) % 3;
+      for (let s = 0; s < 3; s++) {
+        const el = document.getElementById(`seq-step-${s}`);
+        if (!el) continue;
+        if (s === seqIndex && metroIsPlaying) {
+          el.className = 'bg-studio-cyan/15 border-2 border-studio-cyan rounded-xl p-3 text-center transition-all';
+        } else {
+          el.className = 'bg-studio-bg border border-studio-border rounded-xl p-3 text-center transition-all';
+        }
+      }
+    }
+
+    function toggleMetronome() {
+      const btn = document.getElementById('btn-metro-toggle');
+      if (metroIsPlaying) {
+        clearInterval(metroTimer);
+        metroIsPlaying = false;
+        metroBeatCount = 0;
+        updateMetronomeVisuals(0, 0);
+        btn.innerHTML = `<i class="fa-solid fa-play"></i><span>Iniciar Metrônomo (${metroBpm} BPM)</span>`;
+      } else {
+        ensureAudioContext();
+        metroIsPlaying = true;
+        metroBeatCount = 0;
+        const tick = () => {
+          metroBeatCount++;
+          const beatInBar = ((metroBeatCount - 1) % 4) + 1;
+          playMetronomeClick(beatInBar === 1);
+          updateMetronomeVisuals(beatInBar, metroBeatCount);
+        };
+        tick();
+        metroTimer = setInterval(tick, (60 / metroBpm) * 1000);
+        btn.innerHTML = `<i class="fa-solid fa-stop"></i><span>Parar Metrônomo</span>`;
+      }
+    }
+
+    function changeMetroBpm(delta) {
+      setMetroBpm(Math.max(40, Math.min(200, metroBpm + delta)));
+    }
+
+    function setMetroBpm(newBpm) {
+      metroBpm = newBpm;
+      document.getElementById('metro-bpm-display').textContent = `${metroBpm} BPM`;
+      if (metroIsPlaying) {
+        toggleMetronome();
+        toggleMetronome();
+      } else {
+        document.getElementById('btn-metro-toggle').innerHTML = `<i class="fa-solid fa-play"></i><span>Iniciar Metrônomo (${metroBpm} BPM)</span>`;
+      }
+    }
+
+    function selectAndPlayChord(symbol) {
+      activeChordSymbol = symbol;
+      const chord = C_MAJOR_CHORDS.find(c => c.symbol === symbol);
+      if (!chord) return;
+
+      renderStudioTools();
+      document.getElementById('active-chord-banner').innerHTML = `
+        Acorde ativo: <strong class="text-white">${chord.degree} - ${chord.symbol} (${chord.name})</strong> • Teclas: <span class="text-studio-violet">${chord.notesLabel}</span>
+      `;
+
+      chord.keys.forEach((k, idx) => {
+        setTimeout(() => playPianoTone(k, 1.1), idx * 35);
+      });
+    }
+
+    function replayActiveChord() {
+      selectAndPlayChord(activeChordSymbol);
+    }
+
+    function renderStudioTools() {
+      const chordsGrid = document.getElementById('chords-selector-grid');
+      const pianoContainer = document.getElementById('virtual-piano-container');
+      if (!chordsGrid || !pianoContainer) return;
+
+      const activeChord = C_MAJOR_CHORDS.find(c => c.symbol === activeChordSymbol) || C_MAJOR_CHORDS[0];
+
+      chordsGrid.innerHTML = C_MAJOR_CHORDS.map(c => {
+        const isSelected = c.symbol === activeChordSymbol;
+        return `
+          <button onclick="selectAndPlayChord('${c.symbol}')" class="p-3 rounded-xl border text-left transition-all ${
+            isSelected
+              ? 'bg-studio-cyan/20 border-studio-cyan shadow-lg'
+              : 'bg-studio-bg border-studio-border hover:border-studio-violet/60'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-base ${isSelected ? 'text-studio-cyan' : 'text-white'}">${c.degree} - ${c.symbol}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-studio-card text-slate-400">${c.type}</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-300 mt-1">${c.name}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${c.notesLabel}</div>
+          </button>
+        `;
+      }).join('');
+
+      const whiteWidthPct = 100 / WHITE_KEYS.length;
+      const whiteHtml = WHITE_KEYS.map((wk, idx) => {
+        const isLit = activeChord.keys.includes(wk.note);
+        return `
+          <button type="button" onclick="playPianoTone('${wk.note}', 0.8)"
+            style="left: ${idx * whiteWidthPct}%; width: ${whiteWidthPct}%;"
+            class="absolute top-0 h-full border border-slate-400 rounded-b-lg flex flex-col justify-end items-center pb-2 transition-all active:scale-[0.99] ${
+              isLit
+                ? 'bg-gradient-to-b from-sky-200 to-sky-400 text-slate-950 font-bold shadow-[0_0_15px_rgba(56,189,248,0.8)]'
+                : 'bg-slate-100 hover:bg-white text-slate-700'
+            }">
+            <span class="text-[11px] font-semibold pointer-events-none">${wk.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const blackWidthPct = whiteWidthPct * 0.62;
+      const blackHtml = BLACK_KEYS.map(bk => {
+        const leftPct = (bk.afterWhiteIndex + 1) * whiteWidthPct - (blackWidthPct / 2);
+        return `
+          <button type="button" onclick="playPianoTone('${bk.note}', 0.8)"
+            style="left: ${leftPct}%; width: ${blackWidthPct}%;"
+            class="absolute top-0 h-[62%] bg-slate-950 hover:bg-slate-800 border border-slate-700 rounded-b-md z-10 shadow-md active:scale-[0.98]">
+          </button>
+        `;
+      }).join('');
+
+      pianoContainer.innerHTML = whiteHtml + blackHtml;
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      renderStudentBanner();
+      renderTabs();
+      renderLessons();
+      renderStudioTools();
+      renderPortfolio();
+    }
+
+    // =========================================================================
+    // 9. SUPORTE A PWA (INSTALAR COMO APLICATIVO SEM CUSTO)
+    // =========================================================================
+    let deferredPwaPrompt = null;
+
+    function setupPwaSupport() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0a0f1d"/><circle cx="96" cy="96" r="56" fill="none" stroke="#38bdf8" stroke-width="10"/><circle cx="96" cy="96" r="18" fill="#a78bfa"/></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = iconDataUrl;
+        document.head.appendChild(appleLink);
+
+        const manifest = {
+          name: 'DJ Miw House • Mentoria & Portfólio',
+          short_name: 'Miw House Lab',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0a0f1d',
+          theme_color: '#0a0f1d',
+          icons: [
+            {
+              src: iconDataUrl,
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = manifestUrl;
+        document.head.appendChild(manifestLink);
+      } catch (e) {
+        console.error('Erro ao configurar manifesto PWA:', e);
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      showToast('Pronto para instalar como aplicativo!');
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Aplicativo instalado com sucesso!', 'success');
+        }
+        deferredPwaPrompt = null;
+        return;
+      }
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (isStandalone) {
+        showToast('Você já está usando o painel no modo aplicativo!', 'success');
+        return;
+      }
+
+      showToast('Para instalar sem custo: abra pelo link no navegador e use "Adicionar à tela inicial" ou "Instalar aplicativo".');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaSupport();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
